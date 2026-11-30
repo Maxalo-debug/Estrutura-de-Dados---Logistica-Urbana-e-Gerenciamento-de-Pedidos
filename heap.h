@@ -1,6 +1,8 @@
 #ifndef HEAP_H
 #define HEAP_H
 
+#include <stdbool.h>
+
 #include "entidades.h"
 #include "historico.h"
 
@@ -28,17 +30,17 @@ typedef struct {
 int inicializar_heap(Heap* heap, int capacidade);
 
 
-
-
 /*
 * Função: liberar_heap
 * Complexidade Temporal: O(1) pior caso
 * Descrição: Libera a memoria alocada dinamicamente
 * para o vetor de pedidos do Heap, evitando
 * vazamentos de memoria.
+* retorna: 1 se deu algo errado e 0 se deu certo.
 */
   
-void liberar_heap(Heap* heap);/*
+int liberar_heap(Heap** heap);
+/*
 * Função: inserir_pedido
 * Complexidade Temporal: O(log n) pior caso
 * Descrição: Insere um novo pedido no Heap, reorganizando
@@ -56,7 +58,6 @@ void inserir_pedido(Heap* heap, PedidoEntrega pedido);
 */
 PedidoEntrega* consultar_pedido(Heap* heap);
 
-
 /*
 * Função: remover_pedido
 * Complexidade Temporal: O(log n) pior caso
@@ -66,7 +67,7 @@ PedidoEntrega* consultar_pedido(Heap* heap);
 */
 
 
-PedidoEntrega* remover_pedido(Heap* heap);
+bool remover_pedido(Heap* heap, PedidoEntrega* p);
 
 
 /*
@@ -86,6 +87,7 @@ void exibir_pedidos(Heap* heap);
 * do histórico de operações.
 */
 
+void printar_pedido(PedidoEntrega pedido);
 
 
 #endif
