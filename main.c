@@ -1,8 +1,19 @@
-#include "library.h"
+#include "heap.h"
+#include "entidades.h"
 #include <stdio.h>
+#include <stdlib.h>
+#include "heap.h"
+#include "pedido.h"
 
 
 int main() {
-    int array[20] = {50, 30, 40, 10, 20, 35, 25};
 
+    Heap *heap = malloc(sizeof(Heap));
+    if(heap == NULL) perror("Error:");
+
+    inicializar_heap(heap, 1);
+    menu(&heap);
+
+
+    return 0;
 }

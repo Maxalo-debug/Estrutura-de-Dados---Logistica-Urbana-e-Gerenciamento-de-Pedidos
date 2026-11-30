@@ -6,6 +6,16 @@
 
 
 void inserir_pedido(Heap* heap, PedidoEntrega pedido) {
+    if (heap->tamanho >= heap->capacidade) {
+        int nc = heap->capacidade * 2;
+        PedidoEntrega* temp = realloc(heap->dados, nc * sizeof(PedidoEntrega));
+        if (temp == NULL) {
+            perror("Error");
+            exit(1);
+        }
+        heap->dados = temp;
+        heap->capacidade = nc;
+    }
 
     heap->tamanho++;
     int i = heap->tamanho - 1;
@@ -38,10 +48,11 @@ void inserir_pedido(Heap* heap, PedidoEntrega pedido) {
 
 int inicializar_heap(Heap* heap, int capacidade){
     heap->capacidade = capacidade;
-    heap->dados = malloc(sizeof(PedidoEntrega));
+    heap->dados = malloc(heap->capacidade * sizeof(PedidoEntrega));
     if (heap->dados == NULL) {
         return 1;
     }
+    
     heap->tamanho = 0;
     return 0;
 }
@@ -66,7 +77,7 @@ bool remover_pedido(Heap* heap, PedidoEntrega* p){
     heap->dados[0] = heap->dados[heap->tamanho - 1];
     heap->tamanho--;
     int i = 0;
-
+        
     while (true) {
         int esq = 2 * i + 1;
         int dir = 2 * i + 2;

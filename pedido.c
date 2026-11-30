@@ -22,22 +22,25 @@ void menu(Heap** heap){
         int option = getInput("Escolha uma opção:", 0, 4);
         switch(option) {
             case 0:
+                free((*heap)->dados);
+                (*heap)->dados = NULL;
                 liberar_heap(heap);
+                heap = NULL;
+
                 exit(0);
             case 1: {
                 PedidoEntrega* pedido = getPedido();
                 inserir_pedido(*heap, *pedido);
-                int size = (*heap)->tamanho + 1;
-                PedidoEntrega* temp = realloc((*heap)->dados, size * sizeof(PedidoEntrega));
-                if (temp == NULL) {
-                    printf("Falha em realocar");
-                    exit(1);
-                }
-                (*heap)->dados = temp;
+                free(pedido);
+                pedido = NULL;
                 break;
             }
             case 2: {
                 PedidoEntrega* pedido_maior_prioridade = consultar_pedido(*heap);
+                if (!pedido_maior_prioridade) {
+                    printf("Sem pedidos pendentes\n");
+                    break;
+                }
                 mostrar_pedido(pedido_maior_prioridade);
                 break;
             }
@@ -55,6 +58,7 @@ void menu(Heap** heap){
                 //printf("Pedido %d removido:\n", pedido_removido->cod_rastreio);
 
                 mostrar_pedido(pedido_removido);
+                free(pedido_removido);
                 break;
             }
             case 4: {
