@@ -1,4 +1,3 @@
-
 #ifndef HISTORICO_H
 #define HISTORICO_H
 
@@ -40,8 +39,9 @@ void inicializar_historico(Historico *h);
  * Complexidade Temporal: O(1) pior caso
  * Descricao: Aloca dinamicamente um novo no e registra
  * o pedido processado no final da lista (RF08).
+ * Retorna 1 em caso de sucesso ou 0 em caso de falha na alocacao.
  */
-void registrar_pedido(Historico *h, PedidoEntrega pedido);
+int registrar_pedido(Historico *h, PedidoEntrega pedido);
 
 
 /*
