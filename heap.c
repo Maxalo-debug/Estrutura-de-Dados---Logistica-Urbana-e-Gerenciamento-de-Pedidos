@@ -59,6 +59,8 @@ int inicializar_heap(Heap* heap, int capacidade){
 
 int liberar_heap(Heap** heap){
     if(heap == NULL || *heap == NULL) return 1;
+    free((*heap)->dados);
+    (*heap)->dados = NULL;
     free(*heap);
 
     *heap = NULL;
