@@ -6,7 +6,7 @@
  * Descricao: Representa um pacote a ser despachado pela central.
  * Campos:
  *   - cod_rastreio: Identificador unico do pedido (definido como int).
- *   - prioridade: Classificacao (1 = Expressa, 2 = VIP, 3 = Convencional).
+ *   - prioridade: Classificacao (1 = Convencional, 2 = VIP, 3 = Expressa).
  *   - ordem_chegada: Contador incremental para garantir desempate FIFO.
  *   - peso: Peso do pacote em quilos.
  *   - id_destino: Codigo do ponto de entrega cadastrado na BST.
