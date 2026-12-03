@@ -58,7 +58,7 @@ int inicializar_heap(Heap* heap, int capacidade){
 }
 
 int liberar_heap(Heap** heap){
-    if(*heap == NULL || heap == NULL) return 1;
+    if(heap == NULL || *heap == NULL) return 1;
     free(*heap);
 
     *heap = NULL;
@@ -83,8 +83,23 @@ bool remover_pedido(Heap* heap, PedidoEntrega* p){
         int dir = 2 * i + 2;
         int maior = i;
 
-        if (esq < heap->tamanho && heap->dados[esq].prioridade > heap->dados[maior].prioridade) {
+        if (esq < heap->tamanho && heap->dados[esq].prioridade == heap->dados[maior].prioridade) {
+            if (heap->dados[esq].ordem_chegada < heap->dados[maior].ordem_chegada) {
                 maior = esq;
+            }
+        }
+
+        if (esq < heap->tamanho &&
+            heap->dados[esq].prioridade > heap->dados[maior].prioridade) {
+                maior = esq;
+        }
+
+
+
+        if (dir < heap->tamanho && heap->dados[dir].prioridade == heap->dados[maior].prioridade) {
+            if (heap->dados[dir].ordem_chegada < heap->dados[maior].ordem_chegada) {
+                maior = dir;
+            }
         }
 
         if (dir < heap->tamanho && heap->dados[dir].prioridade > heap->dados[maior].prioridade ) {
@@ -97,6 +112,7 @@ bool remover_pedido(Heap* heap, PedidoEntrega* p){
         PedidoEntrega temp = heap->dados[maior];
         heap->dados[maior] = heap->dados[i];
         heap->dados[i] = temp;
+        i = maior;
     }
     return 0;
 }
