@@ -281,12 +281,15 @@ int main(void) {
             }
 
         } else if (opcao == 7) {
-            PedidoEntrega despachado;
-            if (remover_pedido(heap, &despachado) == 0) {
-                registrar_pedido(&historico, despachado);
-                printf("Pedido %d despachado e registrado no historico.\n", despachado.cod_rastreio);
-            } else {
+            PedidoEntrega *topo = consultar_pedido(heap);
+            if (topo == NULL) {
                 printf("Nenhum pedido pendente para despachar.\n");
+            } else if (!registrar_pedido(&historico, *topo)) {
+                printf("Falha ao registrar no historico. Pedido mantido na fila.\n");
+            } else {
+                PedidoEntrega despachado;
+                remover_pedido(heap, &despachado);
+                printf("Pedido %d despachado e registrado no historico.\n", despachado.cod_rastreio);
             }
 
         } else if (opcao == 8) {
@@ -363,7 +366,7 @@ int main(void) {
                 continue;
             }
             limpar_buffer();
-            carga_inicial(&raiz, heap, qp, qped);
+            carga_inicial(&raiz, heap, &historico, &ordem_atual, qp, qped);
 
         } else if (opcao != 0) {
             printf("Opcao invalida.\n");
