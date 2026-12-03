@@ -375,8 +375,6 @@ int main(void) {
 
     liberar_bst(raiz);
     if (heap != NULL) {
-        free(heap->dados);
-        heap->dados = NULL;
         liberar_heap(&heap);
     }
     liberar_historico(&historico);
