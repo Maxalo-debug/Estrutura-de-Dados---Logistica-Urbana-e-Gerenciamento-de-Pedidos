@@ -35,8 +35,8 @@ typedef struct Pedido{
 typedef struct Entrega{
     int id_ponto;
     char nome_local[100];
-    float latitude;
-    float longitude;
+    double latitude;
+    double longitude;
 }PontoEntrega;
 
 
