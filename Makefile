@@ -1,10 +1,15 @@
 CC = gcc
-CFLAGS = -std=c11 -Wall -Wextra -g
-SRC = main.c bst.c heap.c historico.c relatorios.c
+CFLAGS = -std=c11 -Wall -Wextra -Wpedantic -g -Iinclude
+SRC = src/main.c src/bst.c src/heap.c src/historico.c src/relatorios.c
+TARGET = cityroute
 
-.PHONY: all clean
+.PHONY: all run clean
+
 all:
-	$(CC) $(CFLAGS) $(SRC) -o cityroute
+	$(CC) $(CFLAGS) $(SRC) -o $(TARGET) -lm
+
+run: all
+	./$(TARGET)
 
 clean:
-	rm -f cityroute
+	rm -f $(TARGET) $(TARGET).exe

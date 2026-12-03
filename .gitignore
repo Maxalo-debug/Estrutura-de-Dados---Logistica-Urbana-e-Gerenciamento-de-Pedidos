@@ -1,5 +1,9 @@
-# Pastas geradas pelo CMake/ Clion
-cmake-build-debug
-
-# Arquivos inuteis
+# Pastas geradas pelo CMake / CLion
+cmake-build-debug/
 CMakeLists.txt
+
+# Binarios e objetos compilados
+cityroute
+cityroute_parcial
+*.exe
+*.o
