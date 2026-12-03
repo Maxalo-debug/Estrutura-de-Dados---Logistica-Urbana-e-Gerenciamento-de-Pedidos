@@ -81,7 +81,7 @@ void exibir_pedidos(Heap* heap);
 
 /*
 * Função: printar_pedido
-* Complexidade Temporal: O(n) pior caso,
+* Complexidade Temporal: O(1) pior caso,
 * Descrição: vai printar no terminal os pedidos em formato [Codigo de rastreio:***, Prioridade:***, Ordem de chegada: ***...]
 * em uma unica linha pra ser usado na funcao exibir_pedidos e conseguir ver varios pedidos em sequencia
 * do histórico de operações.
