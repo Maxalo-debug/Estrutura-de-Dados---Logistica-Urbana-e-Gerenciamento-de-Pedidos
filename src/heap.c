@@ -131,7 +131,7 @@ void exibir_pedidos(Heap* heap){
 }
 
 void printar_pedido(PedidoEntrega pedido) {
-    printf("[Codigo de rasntreio:%d, Prioridade:%d, "
+    printf("[Codigo de rastreio:%d, Prioridade:%d, "
            "Ordem de chegada:%lu, Peso:%f, Id de Destino:%d, "
            "Valor:%f]\n", pedido.cod_rastreio, pedido.prioridade, pedido.ordem_chegada,
            pedido.peso, pedido.id_destino, pedido.valor);

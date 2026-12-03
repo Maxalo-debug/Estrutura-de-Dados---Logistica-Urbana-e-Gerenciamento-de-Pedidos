@@ -9,7 +9,7 @@
 /*
  * Estrutura: Heap
  * Descricao: Fila de prioridade implementada como Heap Maximo em vetor
- * alocado dinamicamente. A maior prioridade logica (1 = Expressa) fica na raiz,
+ * alocado dinamicamente. A maior prioridade logica (3 = Expressa) fica na raiz,
  * com desempate FIFO pelo menor valor de ordem_chegada.
  */
 typedef struct {
@@ -25,7 +25,7 @@ typedef struct {
  * Justificativa: Executa apenas uma alocacao dinamica (malloc) e atribuicoes
  * diretas de tamanho e capacidade.
  * Descricao: Inicializa o Heap com tamanho zero e aloca dinamicamente o vetor de pedidos conforme a capacidade informada
- * Retorna 1 em caso de sucesso ou 0 em caso de falha na alocacao.
+ * Retorna 0 em caso de sucesso ou 1 em caso de falha na alocacao.
 */
 int inicializar_heap(Heap* heap, int capacidade);
 
@@ -63,7 +63,7 @@ PedidoEntrega* consultar_pedido(Heap* heap);
 * Complexidade Temporal: O(log n) pior caso
 * Descrição: Remove o pedido de maior prioridade da raiz
 * do Heap e reorganiza os elementos restantes.
-* Retorna o pedido removido.
+* Retorna 1 se o heap estiver vazio e 0 se a remoção ocorreu com sucesso
 */
 
 
@@ -75,16 +75,17 @@ bool remover_pedido(Heap* heap, PedidoEntrega* p);
 * Complexidade Temporal: O(n) pior caso
 * Descrição: Percorre e exibe todos os pedidos pendentes
 * armazenados no Heap, considerando sua estrutura interna.
+* Retorna void
 */
 void exibir_pedidos(Heap* heap);
 
 /*
-* Função: registrar_remocao_historico
-* Complexidade Temporal: O(log n) pior caso,
-* considerando inserção O(1) no histórico.
-* Descrição: Remove o pedido de maior prioridade do Heap, reorganiza os elementos restantes e
-* registra o pedido removido na lista encadeada
+* Função: printar_pedido
+* Complexidade Temporal: O(1) pior caso,
+* Descrição: vai printar no terminal os pedidos em formato [Codigo de rastreio:***, Prioridade:***, Ordem de chegada: ***...]
+* em uma unica linha pra ser usado na funcao exibir_pedidos e conseguir ver varios pedidos em sequencia
 * do histórico de operações.
+* Retorna void
 */
 
 void printar_pedido(PedidoEntrega pedido);
