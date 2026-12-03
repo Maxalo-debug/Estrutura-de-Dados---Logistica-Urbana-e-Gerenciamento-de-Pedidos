@@ -1,6 +1,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <math.h>
+#include <time.h>
 #include "entidades.h"
 #include "bst.h"
 #include "heap.h"
@@ -12,10 +14,18 @@ static void limpar_buffer(void) {
     while ((c = getchar()) != '\n' && c != EOF);
 }
 
-static void ler_linha(char *dest, int tam) {
-    if (fgets(dest, tam, stdin) != NULL) {
-        dest[strcspn(dest, "\n")] = '\0';
+static int ler_linha(char *dest, int tam) {
+    if (fgets(dest, tam, stdin) == NULL) {
+        dest[0] = '\0';
+        return 0;
     }
+    size_t len = strlen(dest);
+    if (len > 0 && dest[len - 1] == '\n') {
+        dest[len - 1] = '\0';
+    } else {
+        limpar_buffer();
+    }
+    return 1;
 }
 
 static int tem_pedido_pendente_destino(const Heap *heap, int id_destino) {
@@ -23,6 +33,18 @@ static int tem_pedido_pendente_destino(const Heap *heap, int id_destino) {
         if (heap->dados[i].id_destino == id_destino) {
             return 1;
         }
+    }
+    return 0;
+}
+
+static int codigo_rastreio_existe(const Heap *heap, Historico *historico, int cod_rastreio) {
+    for (int i = 0; i < heap->tamanho; i++) {
+        if (heap->dados[i].cod_rastreio == cod_rastreio) {
+            return 1;
+        }
+    }
+    if (buscar_pedido_historico(historico, cod_rastreio) != NULL) {
+        return 1;
     }
     return 0;
 }
@@ -53,6 +75,8 @@ int main(void) {
     unsigned long ordem_atual = 0;
     int opcao = -1;
 
+    srand((unsigned int)time(NULL));
+
     if (heap == NULL || inicializar_heap(heap, 16) != 0) {
         free(heap);
         printf("Erro ao inicializar fila de prioridade.\n");
@@ -62,9 +86,15 @@ int main(void) {
 
     while (opcao != 0) {
         exibir_menu();
-        if (scanf("%d", &opcao) != 1) {
+        int lido = scanf("%d", &opcao);
+        if (lido == EOF) {
+            printf("\nEntrada encerrada.\n");
+            break;
+        }
+        if (lido != 1) {
             limpar_buffer();
             opcao = -1;
+            printf("Opcao invalida.\n");
             continue;
         }
         limpar_buffer();
@@ -74,27 +104,39 @@ int main(void) {
             int inserido = 0;
 
             printf("ID do ponto: ");
-            if (scanf("%d", &p.id_ponto) != 1) {
+            lido = scanf("%d", &p.id_ponto);
+            if (lido == EOF) break;
+            if (lido != 1 || p.id_ponto <= 0) {
                 limpar_buffer();
-                printf("Entrada invalida.\n");
+                printf("Entrada invalida. Informe um ID inteiro positivo.\n");
                 continue;
             }
             limpar_buffer();
 
             printf("Nome do local: ");
-            ler_linha(p.nome_local, sizeof(p.nome_local));
-
-            printf("Latitude: ");
-            if (scanf("%f", &p.latitude) != 1) {
-                limpar_buffer();
-                printf("Entrada invalida.\n");
+            if (!ler_linha(p.nome_local, (int)sizeof(p.nome_local))) {
+                break;
+            }
+            if (p.nome_local[0] == '\0') {
+                printf("Erro: nome do local nao pode ser vazio.\n");
                 continue;
             }
 
-            printf("Longitude: ");
-            if (scanf("%f", &p.longitude) != 1) {
+            printf("Latitude (-90 a 90): ");
+            lido = scanf("%lf", &p.latitude);
+            if (lido == EOF) break;
+            if (lido != 1 || !isfinite(p.latitude) || p.latitude < -90.0 || p.latitude > 90.0) {
                 limpar_buffer();
-                printf("Entrada invalida.\n");
+                printf("Entrada invalida. Latitude deve estar entre -90 e 90.\n");
+                continue;
+            }
+
+            printf("Longitude (-180 a 180): ");
+            lido = scanf("%lf", &p.longitude);
+            if (lido == EOF) break;
+            if (lido != 1 || !isfinite(p.longitude) || p.longitude < -180.0 || p.longitude > 180.0) {
+                limpar_buffer();
+                printf("Entrada invalida. Longitude deve estar entre -180 e 180.\n");
                 continue;
             }
             limpar_buffer();
@@ -109,7 +151,9 @@ int main(void) {
         } else if (opcao == 2) {
             int id;
             printf("ID do ponto: ");
-            if (scanf("%d", &id) != 1) {
+            lido = scanf("%d", &id);
+            if (lido == EOF) break;
+            if (lido != 1) {
                 limpar_buffer();
                 printf("Entrada invalida.\n");
                 continue;
@@ -139,7 +183,9 @@ int main(void) {
             int removido = 0;
 
             printf("ID do ponto a remover: ");
-            if (scanf("%d", &id) != 1) {
+            lido = scanf("%d", &id);
+            if (lido == EOF) break;
+            if (lido != 1) {
                 limpar_buffer();
                 printf("Entrada invalida.\n");
                 continue;
@@ -161,14 +207,24 @@ int main(void) {
             PedidoEntrega ped;
 
             printf("Codigo de rastreio: ");
-            if (scanf("%d", &ped.cod_rastreio) != 1) {
+            lido = scanf("%d", &ped.cod_rastreio);
+            if (lido == EOF) break;
+            if (lido != 1 || ped.cod_rastreio <= 0) {
                 limpar_buffer();
-                printf("Entrada invalida.\n");
+                printf("Entrada invalida. Informe um codigo inteiro positivo.\n");
+                continue;
+            }
+
+            if (codigo_rastreio_existe(heap, &historico, ped.cod_rastreio)) {
+                limpar_buffer();
+                printf("Erro: codigo de rastreio ja cadastrado.\n");
                 continue;
             }
 
             printf("ID do ponto de destino: ");
-            if (scanf("%d", &ped.id_destino) != 1) {
+            lido = scanf("%d", &ped.id_destino);
+            if (lido == EOF) break;
+            if (lido != 1) {
                 limpar_buffer();
                 printf("Entrada invalida.\n");
                 continue;
@@ -181,23 +237,29 @@ int main(void) {
             }
 
             printf("Prioridade (3-Expressa, 2-VIP, 1-Convencional): ");
-            if (scanf("%d", &ped.prioridade) != 1 || ped.prioridade < 1 || ped.prioridade > 3) {
+            lido = scanf("%d", &ped.prioridade);
+            if (lido == EOF) break;
+            if (lido != 1 || ped.prioridade < 1 || ped.prioridade > 3) {
                 limpar_buffer();
                 printf("Erro: prioridade invalida.\n");
                 continue;
             }
 
             printf("Peso (kg): ");
-            if (scanf("%f", &ped.peso) != 1) {
+            lido = scanf("%f", &ped.peso);
+            if (lido == EOF) break;
+            if (lido != 1 || !isfinite(ped.peso) || ped.peso <= 0.0f) {
                 limpar_buffer();
-                printf("Entrada invalida.\n");
+                printf("Entrada invalida. O peso deve ser maior que zero.\n");
                 continue;
             }
 
             printf("Valor (R$): ");
-            if (scanf("%f", &ped.valor) != 1) {
+            lido = scanf("%f", &ped.valor);
+            if (lido == EOF) break;
+            if (lido != 1 || !isfinite(ped.valor) || ped.valor < 0.0f) {
                 limpar_buffer();
-                printf("Entrada invalida.\n");
+                printf("Entrada invalida. O valor nao pode ser negativo.\n");
                 continue;
             }
             limpar_buffer();
@@ -236,7 +298,9 @@ int main(void) {
         } else if (opcao == 10) {
             int cod;
             printf("Codigo de rastreio: ");
-            if (scanf("%d", &cod) != 1) {
+            lido = scanf("%d", &cod);
+            if (lido == EOF) break;
+            if (lido != 1) {
                 limpar_buffer();
                 printf("Entrada invalida.\n");
                 continue;
@@ -257,15 +321,20 @@ int main(void) {
         } else if (opcao == 11) {
             int crit, alg;
             printf("Ordenar por (1-Codigo de rastreio, 2-Valor): ");
-            if (scanf("%d", &crit) != 1) {
+            lido = scanf("%d", &crit);
+            if (lido == EOF) break;
+            if (lido != 1 || (crit != POR_CODIGO && crit != POR_VALOR)) {
                 limpar_buffer();
-                printf("Entrada invalida.\n");
+                printf("Erro: criterio de ordenacao invalido.\n");
                 continue;
             }
+
             printf("Algoritmo (1-Insertion Sort, 2-Merge Sort): ");
-            if (scanf("%d", &alg) != 1) {
+            lido = scanf("%d", &alg);
+            if (lido == EOF) break;
+            if (lido != 1 || (alg != INSERTION_SORT && alg != MERGE_SORT)) {
                 limpar_buffer();
-                printf("Entrada invalida.\n");
+                printf("Erro: algoritmo de ordenacao invalido.\n");
                 continue;
             }
             limpar_buffer();
@@ -277,15 +346,20 @@ int main(void) {
         } else if (opcao == 13) {
             int qp, qped;
             printf("Quantidade de pontos: ");
-            if (scanf("%d", &qp) != 1) {
+            lido = scanf("%d", &qp);
+            if (lido == EOF) break;
+            if (lido != 1 || qp <= 0) {
                 limpar_buffer();
-                printf("Entrada invalida.\n");
+                printf("Erro: informe uma quantidade positiva de pontos.\n");
                 continue;
             }
+
             printf("Quantidade de pedidos: ");
-            if (scanf("%d", &qped) != 1) {
+            lido = scanf("%d", &qped);
+            if (lido == EOF) break;
+            if (lido != 1 || qped < 0) {
                 limpar_buffer();
-                printf("Entrada invalida.\n");
+                printf("Erro: informe uma quantidade nao negativa de pedidos.\n");
                 continue;
             }
             limpar_buffer();
